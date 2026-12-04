@@ -1,0 +1,1090 @@
+# Copyright (C) 2026 L2S.io
+# This file is distributed under the GPLv2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: L2S Login Monitor 1.0.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-11-13 21:29+0000\n"
+"X-Domain: l2s-login-monitor\n"
+
+#: admin/class-admin-docs.php:27 admin/class-admin.php:437 admin/class-admin.php:567 admin/class-admin.php:587 admin/class-admin-sessions.php:218 admin/class-admin-sessions.php:241
+msgid "You are not allowed to do this."
+msgstr ""
+
+#: admin/class-admin.php:43 admin/class-admin.php:43
+msgid "Overview"
+msgstr ""
+
+#: admin/class-admin.php:44 admin/class-admin.php:44 admin/class-admin.php:291 includes/class-privacy.php:73
+msgid "Login log"
+msgstr ""
+
+#: admin/class-admin.php:45 admin/class-admin.php:45 admin/class-admin.php:109 admin/class-admin-sessions.php:69
+msgid "Active sessions"
+msgstr ""
+
+#: admin/class-admin.php:46 admin/class-admin.php:46 admin/class-admin.php:503
+msgid "Blocks and lists"
+msgstr ""
+
+#: admin/class-admin.php:47 admin/class-admin.php:47 admin/class-admin.php:59
+msgid "Settings"
+msgstr ""
+
+#: admin/class-admin.php:48 admin/class-admin.php:48 admin/class-admin.php:60
+msgid "Documentation"
+msgstr ""
+
+#: admin/class-admin.php:71
+msgid "L2S Login Monitor is active in observation mode: logins are logged, nothing is blocked yet. Your current IP address is on the whitelist."
+msgstr ""
+
+#: admin/class-admin.php:72
+msgid "Review the settings"
+msgstr ""
+
+#: admin/class-admin.php:79
+msgid "Block removed."
+msgstr ""
+
+#: admin/class-admin.php:80
+msgid "IP address blocked."
+msgstr ""
+
+#: admin/class-admin.php:81
+msgid "Invalid IP address."
+msgstr ""
+
+#: admin/class-admin.php:82
+msgid "You cannot block your own IP address."
+msgstr ""
+
+#: admin/class-admin.php:102
+msgid "Mode: blocking"
+msgstr ""
+
+#: admin/class-admin.php:102
+msgid "Mode: observation"
+msgstr ""
+
+#: admin/class-admin.php:106
+msgid "Logins (24 h)"
+msgstr ""
+
+#: admin/class-admin.php:107
+msgid "Failures (24 h)"
+msgstr ""
+
+#: admin/class-admin.php:108 admin/class-admin.php:522
+msgid "Active blocks"
+msgstr ""
+
+#: admin/class-admin.php:110
+msgid "Suspicious (24 h)"
+msgstr ""
+
+#: admin/class-admin.php:116
+msgid "Latest events"
+msgstr ""
+
+#: admin/class-admin.php:118
+msgid "Open the full log"
+msgstr ""
+
+#: admin/class-admin.php:121
+msgid "Protection check"
+msgstr ""
+
+#: admin/class-admin.php:156
+msgid "Blocking mode is on"
+msgstr ""
+
+#: admin/class-admin.php:160
+msgid "Observation mode: attacks are logged but not blocked"
+msgstr ""
+
+#: admin/class-admin.php:167
+msgid "XML-RPC is fully enabled (system.multicall allowed)"
+msgstr ""
+
+#: admin/class-admin.php:171
+msgid "XML-RPC is disabled"
+msgstr ""
+
+#: admin/class-admin.php:171
+msgid "XML-RPC: multiple calls are blocked"
+msgstr ""
+
+#: admin/class-admin.php:178
+msgid "The site uses HTTPS"
+msgstr ""
+
+#: admin/class-admin.php:182
+msgid "The site does not use HTTPS: passwords travel unencrypted"
+msgstr ""
+
+#: admin/class-admin.php:197
+#, php-format
+msgid "%d administrator account"
+msgid_plural "%d administrator accounts"
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/class-admin.php:203
+msgid "L2S Login OTP 2FA is active (two-factor authentication)"
+msgstr ""
+
+#: admin/class-admin.php:207
+msgid "No two-factor authentication: install L2S Login OTP 2FA"
+msgstr ""
+
+#: admin/class-admin.php:215
+msgid "A WordPress update is available"
+msgstr ""
+
+#: admin/class-admin.php:219
+msgid "WordPress is up to date"
+msgstr ""
+
+#: admin/class-admin.php:234
+#, php-format
+msgid "%s is also active: two login protections can conflict"
+msgstr ""
+
+#: admin/class-admin.php:243
+#, php-format
+msgid "E-mail alerts go to %s"
+msgstr ""
+
+#: admin/class-admin.php:247
+msgid "E-mail alerts are off"
+msgstr ""
+
+#: admin/class-admin.php:294
+msgid "From"
+msgstr ""
+
+#: admin/class-admin.php:295
+msgid "To"
+msgstr ""
+
+#: admin/class-admin.php:297
+msgid "All types"
+msgstr ""
+
+#: admin/class-admin.php:298
+msgid "All results"
+msgstr ""
+
+#: admin/class-admin.php:299
+msgid "All entry points"
+msgstr ""
+
+#: admin/class-admin.php:301 admin/class-admin.php:384 admin/class-admin-sessions.php:74 admin/class-admin-sessions.php:86
+msgid "User"
+msgstr ""
+
+#: admin/class-admin.php:302 admin/class-admin.php:385 admin/class-admin-sessions.php:88 admin/class-admin-sessions.php:175 includes/class-privacy.php:89
+msgid "IP address"
+msgstr ""
+
+#: admin/class-admin.php:303
+msgid "Score ≥"
+msgstr ""
+
+#: admin/class-admin.php:304
+msgid "Filter"
+msgstr ""
+
+#: admin/class-admin.php:305
+msgid "Export CSV"
+msgstr ""
+
+#: admin/class-admin.php:342
+msgid "Login"
+msgstr ""
+
+#: admin/class-admin.php:343
+msgid "Failed login"
+msgstr ""
+
+#: admin/class-admin.php:344
+msgid "Blocked login"
+msgstr ""
+
+#: admin/class-admin.php:345
+msgid "Logout"
+msgstr ""
+
+#: admin/class-admin.php:346
+msgid "Block added"
+msgstr ""
+
+#: admin/class-admin.php:347
+msgid "Block removed"
+msgstr ""
+
+#: admin/class-admin.php:348
+msgid "Application password"
+msgstr ""
+
+#: admin/class-admin.php:349
+msgid "Application password refused"
+msgstr ""
+
+#: admin/class-admin.php:350
+msgid "Invalid cookie"
+msgstr ""
+
+#: admin/class-admin.php:351
+msgid "Password reset requested"
+msgstr ""
+
+#: admin/class-admin.php:352
+msgid "Password reset"
+msgstr ""
+
+#: admin/class-admin.php:353
+msgid "New account"
+msgstr ""
+
+#: admin/class-admin.php:354
+msgid "Role changed"
+msgstr ""
+
+#: admin/class-admin.php:355
+msgid "Username scan"
+msgstr ""
+
+#: admin/class-admin.php:356
+msgid "Redirect refused"
+msgstr ""
+
+#: admin/class-admin.php:357
+msgid "Settings changed"
+msgstr ""
+
+#: admin/class-admin.php:358
+msgid "Login Monitor deactivated"
+msgstr ""
+
+#: admin/class-admin.php:359
+msgid "Verification code"
+msgstr ""
+
+#: admin/class-admin.php:360
+msgid "Session closed"
+msgstr ""
+
+#: admin/class-admin.php:361
+msgid "Access with a closed session"
+msgstr ""
+
+#: admin/class-admin.php:362
+msgid "Success"
+msgstr ""
+
+#: admin/class-admin.php:363
+msgid "Failure"
+msgstr ""
+
+#: admin/class-admin.php:364
+msgid "Blocked"
+msgstr ""
+
+#: admin/class-admin.php:365
+msgid "Info"
+msgstr ""
+
+#: admin/class-admin.php:373
+msgid "No event yet."
+msgstr ""
+
+#: admin/class-admin.php:381
+msgid "Date"
+msgstr ""
+
+#: admin/class-admin.php:382 includes/class-privacy.php:81
+msgid "Event"
+msgstr ""
+
+#: admin/class-admin.php:383 includes/class-privacy.php:85
+msgid "Result"
+msgstr ""
+
+#: admin/class-admin.php:387
+msgid "Country"
+msgstr ""
+
+#: admin/class-admin.php:388 admin/class-admin-sessions.php:89 admin/class-admin-sessions.php:174 includes/class-privacy.php:97
+msgid "Device"
+msgstr ""
+
+#: admin/class-admin.php:389 includes/class-privacy.php:101
+msgid "Entry point"
+msgstr ""
+
+#: admin/class-admin.php:391
+msgid "Score"
+msgstr ""
+
+#: admin/class-admin.php:393
+msgid "Decision"
+msgstr ""
+
+#: admin/class-admin.php:505
+msgid "Observation mode: automatic blocks are not created. Manual blocks and the blacklist still apply."
+msgstr ""
+
+#: admin/class-admin.php:508
+msgid "Block an IP address"
+msgstr ""
+
+#: admin/class-admin.php:514
+msgid "1 hour"
+msgstr ""
+
+#: admin/class-admin.php:515
+msgid "24 hours"
+msgstr ""
+
+#: admin/class-admin.php:516
+msgid "7 days"
+msgstr ""
+
+#: admin/class-admin.php:517 admin/class-admin.php:545
+msgid "Permanent"
+msgstr ""
+
+#: admin/class-admin.php:519
+msgid "Block"
+msgstr ""
+
+#: admin/class-admin.php:524
+msgid "No active block."
+msgstr ""
+
+#: admin/class-admin.php:528
+msgid "Reference"
+msgstr ""
+
+#: admin/class-admin.php:529
+msgid "Type"
+msgstr ""
+
+#: admin/class-admin.php:530
+msgid "Value"
+msgstr ""
+
+#: admin/class-admin.php:531
+msgid "Reason"
+msgstr ""
+
+#: admin/class-admin.php:532
+msgid "Source"
+msgstr ""
+
+#: admin/class-admin.php:533 admin/class-admin-sessions.php:92
+msgid "Expires"
+msgstr ""
+
+#: admin/class-admin.php:534
+msgid "Hits"
+msgstr ""
+
+#: admin/class-admin.php:552
+msgid "Unblock"
+msgstr ""
+
+#: admin/class-admin.php:560
+msgid "Whitelist, blacklist and CIDR ranges are edited in Settings."
+msgstr ""
+
+#: admin/class-admin.php:634
+msgid "L2S Login Monitor settings"
+msgstr ""
+
+#: admin/class-admin.php:638
+msgid "General"
+msgstr ""
+
+#: admin/class-admin.php:641
+msgid "Mode"
+msgstr ""
+
+#: admin/class-admin.php:643
+msgid "Observation: log only, block nothing (test period)"
+msgstr ""
+
+#: admin/class-admin.php:644
+msgid "Blocking: apply the limits"
+msgstr ""
+
+#: admin/class-admin.php:649
+msgid "Login attempts"
+msgstr ""
+
+#: admin/class-admin.php:652
+msgid "Counting window (minutes)"
+msgstr ""
+
+#: admin/class-admin.php:653
+msgid "Failures for one IP on one account"
+msgstr ""
+
+#: admin/class-admin.php:653
+msgid "The IP is blocked for this account only. The account stays usable from other places."
+msgstr ""
+
+#: admin/class-admin.php:654
+msgid "Failures for one IP on any account"
+msgstr ""
+
+#: admin/class-admin.php:654
+msgid "The IP is blocked for every account."
+msgstr ""
+
+#: admin/class-admin.php:655
+msgid "Failures on one account from many IPs"
+msgstr ""
+
+#: admin/class-admin.php:655
+msgid "Alert only: the account is never locked, so an attacker cannot lock you out."
+msgstr ""
+
+#: admin/class-admin.php:656
+msgid "First block duration (minutes)"
+msgstr ""
+
+#: admin/class-admin.php:656
+msgid "Doubles on each new block within 24 hours, up to 24 hours."
+msgstr ""
+
+#: admin/class-admin.php:660
+msgid "IP lists"
+msgstr ""
+
+#: admin/class-admin.php:664
+msgid "Whitelist"
+msgstr ""
+
+#: admin/class-admin.php:664
+#, php-format
+msgid "One IP or CIDR range per line. Never blocked. Your current address: %s"
+msgstr ""
+
+#: admin/class-admin.php:665
+msgid "Blacklist"
+msgstr ""
+
+#: admin/class-admin.php:665
+msgid "One IP or CIDR range per line. Always refused at login."
+msgstr ""
+
+#: admin/class-admin.php:666
+msgid "Trusted proxies"
+msgstr ""
+
+#: admin/class-admin.php:666
+msgid "Only behind these addresses (CDN, load balancer) is the forwarded client IP read. Leave empty if the site is reached directly."
+msgstr ""
+
+#: admin/class-admin.php:669
+msgid "Client IP header"
+msgstr ""
+
+#: admin/class-admin.php:679
+msgid "Detection and phishing"
+msgstr ""
+
+#: admin/class-admin.php:682
+msgid "Same error message for an unknown account and a wrong password"
+msgstr ""
+
+#: admin/class-admin.php:683
+msgid "Block username scanning with ?author=N"
+msgstr ""
+
+#: admin/class-admin.php:684
+msgid "Hide the user list of the REST API from visitors"
+msgstr ""
+
+#: admin/class-admin.php:687
+msgid "XML-RPC"
+msgstr ""
+
+#: admin/class-admin.php:690
+msgid "Enabled, without system.multicall (recommended)"
+msgstr ""
+
+#: admin/class-admin.php:691
+msgid "Disabled"
+msgstr ""
+
+#: admin/class-admin.php:692
+msgid "Fully enabled"
+msgstr ""
+
+#: admin/class-admin.php:694
+msgid "Jetpack and the WordPress mobile app may need XML-RPC."
+msgstr ""
+
+#: admin/class-admin.php:698
+msgid "Trusted redirect domains"
+msgstr ""
+
+#: admin/class-admin.php:698
+msgid "After login or logout, redirects are accepted only to this site and to these domains (one per line)."
+msgstr ""
+
+#: admin/class-admin.php:699
+msgid "Risk score: warning from"
+msgstr ""
+
+#: admin/class-admin.php:700
+msgid "Risk score: suspicious from"
+msgstr ""
+
+#: admin/class-admin.php:704
+msgid "Alerts"
+msgstr ""
+
+#: admin/class-admin.php:707
+msgid "Alert e-mail"
+msgstr ""
+
+#: admin/class-admin.php:711
+msgid "Alert when an attack is detected"
+msgstr ""
+
+#: admin/class-admin.php:712
+msgid "Alert on a suspicious successful login"
+msgstr ""
+
+#: admin/class-admin.php:713
+msgid "Alert when an administrator account is created or promoted"
+msgstr ""
+
+#: admin/class-admin.php:714
+msgid "Tell a user by e-mail when someone else closes their session"
+msgstr ""
+
+#: admin/class-admin.php:718
+msgid "Log and privacy"
+msgstr ""
+
+#: admin/class-admin.php:721
+msgid "Keep the log (days)"
+msgstr ""
+
+#. translators: %d: maximum number of days.
+#, php-format
+msgid "From 7 to %d days. Older lines are deleted every day."
+msgstr ""
+
+#: admin/class-admin.php:722
+msgid "Anonymize IP addresses in the log (last part hidden)"
+msgstr ""
+
+#: admin/class-admin.php:723
+msgid "Keep the data when the plugin is deleted"
+msgstr ""
+
+#: admin/class-admin.php:729
+msgid "Emergency: add define( 'L2SLM_DISABLE', true ); to wp-config.php to turn L2S Login Monitor off."
+msgstr ""
+
+#: admin/class-admin-sessions.php:70
+msgid "Closing a session logs the person out of that device at their next action. You cannot close the sessions of another administrator."
+msgstr ""
+
+#: admin/class-admin-sessions.php:75
+msgid "Search"
+msgstr ""
+
+#: admin/class-admin-sessions.php:77
+msgid "Close every session of the site except yours and those of other administrators?"
+msgstr ""
+
+#: admin/class-admin-sessions.php:77
+msgid "Close all sessions except mine"
+msgstr ""
+
+#: admin/class-admin-sessions.php:82 admin/class-admin-sessions.php:170
+msgid "No active session."
+msgstr ""
+
+#: admin/class-admin-sessions.php:87
+msgid "Role"
+msgstr ""
+
+#: admin/class-admin-sessions.php:90 admin/class-admin-sessions.php:176
+msgid "Logged in"
+msgstr ""
+
+#: admin/class-admin-sessions.php:91 admin/class-admin-sessions.php:177
+msgid "Last activity"
+msgstr ""
+
+#: admin/class-admin-sessions.php:106
+msgid "Current session"
+msgstr ""
+
+#: admin/class-admin-sessions.php:119 admin/class-admin-sessions.php:191
+msgid "Close this session?"
+msgstr ""
+
+#: admin/class-admin-sessions.php:119 admin/class-admin-sessions.php:191
+msgid "Close"
+msgstr ""
+
+#: admin/class-admin-sessions.php:120
+msgid "Close all sessions of this user?"
+msgstr ""
+
+#: admin/class-admin-sessions.php:120
+msgid "Close all for this user"
+msgstr ""
+
+#: admin/class-admin-sessions.php:122
+msgid "Administrator: only they can close it"
+msgstr ""
+
+#: admin/class-admin-sessions.php:167
+msgid "My sessions"
+msgstr ""
+
+#: admin/class-admin-sessions.php:167
+msgid "Sessions of this user"
+msgstr ""
+
+#: admin/class-admin-sessions.php:189
+msgid "This device"
+msgstr ""
+
+#: admin/class-admin-sessions.php:199
+msgid "You cannot close the sessions of another administrator."
+msgstr ""
+
+#. translators: %d: number of sessions.
+#: admin/class-admin-sessions.php:277
+#, php-format
+msgid "%d session closed."
+msgid_plural "%d sessions closed."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of sessions.
+#: admin/class-admin-sessions.php:283
+#, php-format
+msgid "%d session of another administrator was kept."
+msgid_plural "%d sessions of other administrators were kept."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: time span, such as "5 mins".
+#: admin/class-admin-sessions.php:311
+#, php-format
+msgid "%s ago"
+msgstr ""
+
+#. translators: %s: URL of the L2S Login Monitor log.
+#: includes/class-alerts.php:39
+#, php-format
+msgid "Open the log: %s"
+msgstr ""
+
+#: includes/class-alerts.php:42
+msgid "You receive this e-mail because alerts are enabled in L2S Login Monitor."
+msgstr ""
+
+#. translators: %s: IP address.
+#: includes/class-alerts.php:60
+#, php-format
+msgid "IP address: %s"
+msgstr ""
+
+#. translators: %s: device label.
+#: includes/class-alerts.php:61
+#, php-format
+msgid "Device: %s"
+msgstr ""
+
+#. translators: %s: entry point.
+#: includes/class-alerts.php:62
+#, php-format
+msgid "Entry point: %s"
+msgstr ""
+
+#. translators: %s: date and time.
+#: includes/class-alerts.php:63
+#, php-format
+msgid "Date: %s"
+msgstr ""
+
+#. translators: %s: account.
+#: includes/class-alerts.php:66
+#, php-format
+msgid "Account: %s"
+msgstr ""
+
+#: includes/class-privacy.php:28
+msgid "To protect this site against unauthorized access, we record login attempts and security events: account, IP address, approximate location, browser and system, date and result. Passwords and verification codes are never recorded."
+msgstr ""
+
+#. translators: %d: number of days.
+#: includes/class-privacy.php:32
+#, php-format
+msgid "These records are kept for %d days, then deleted automatically. They stay on this site and are not sent to third parties."
+msgstr ""
+
+#: includes/class-privacy.php:41 includes/class-privacy.php:49
+msgid "L2S Login Monitor login log"
+msgstr ""
+
+#: includes/class-privacy.php:77
+msgid "Date (UTC)"
+msgstr ""
+
+#: includes/class-privacy.php:93
+msgid "Location"
+msgstr ""
+
+#. translators: %s: incident reference to give to the site administrator.
+#: includes/class-collector.php:77
+#, php-format
+msgid "<strong>Error:</strong> Access is temporarily blocked after too many attempts. If this is a mistake, contact the site administrator with this reference: %s"
+msgstr ""
+
+#: includes/class-collector.php:92
+msgid "<strong>Error:</strong> The username, e-mail address or password is incorrect."
+msgstr ""
+
+#: includes/class-collector.php:94
+msgid "Lost your password?"
+msgstr ""
+
+#: includes/class-collector.php:181
+msgid "Attack detected (observation mode, nothing blocked)"
+msgstr ""
+
+#: includes/class-collector.php:181
+msgid "Attack detected and blocked"
+msgstr ""
+
+#. translators: %s: name of the rule.
+#: includes/class-collector.php:184
+#, php-format
+msgid "Rule reached: %s"
+msgstr ""
+
+#. translators: 1: account, 2: score.
+#: includes/class-collector.php:250
+#, php-format
+msgid "Suspicious login: %1$s (score %2$d)"
+msgstr ""
+
+#: includes/class-collector.php:254
+msgid "Signals:"
+msgstr ""
+
+#: includes/class-collector.php:356
+msgid "<strong>Error:</strong> Too many password reset requests. Please try again later."
+msgstr ""
+
+#. translators: %s: account.
+#: includes/class-collector.php:427
+#, php-format
+msgid "New administrator created: %s"
+msgstr ""
+
+#. translators: %s: account.
+#: includes/class-collector.php:428
+#, php-format
+msgid "Account promoted to administrator: %s"
+msgstr ""
+
+#. translators: %s: account that made the change, or "nobody".
+#: includes/class-collector.php:431
+#, php-format
+msgid "Change made by: %s"
+msgstr ""
+
+#: includes/class-collector.php:432
+msgid "no logged-in user"
+msgstr ""
+
+#: includes/class-collector.php:433
+msgid "If you did not expect this change, check this account now."
+msgstr ""
+
+#. translators: %s: site name.
+#: includes/class-sessions.php:245
+#, php-format
+msgid "[%s] A session on your account was closed"
+msgstr ""
+
+#. translators: 1: device, 2: IP address.
+#: includes/class-sessions.php:251
+#, php-format
+msgid "An administrator closed one session on your account (device: %1$s, IP address: %2$s)."
+msgstr ""
+
+#. translators: %d: number of sessions.
+#: includes/class-sessions.php:257
+#, php-format
+msgid "An administrator closed %d sessions on your account."
+msgstr ""
+
+#. translators: %s: user display name.
+#: includes/class-sessions.php:260
+#, php-format
+msgid "Hello %s,"
+msgstr ""
+
+#: includes/class-sessions.php:262
+msgid "You will need to log in again on that device. If you do not know why, change your password and contact the site administrator."
+msgstr ""
+
+#: includes/class-plugin.php:91
+msgid "L2S Login Monitor has been deactivated"
+msgstr ""
+
+#. translators: %s: account.
+#: includes/class-plugin.php:94
+#, php-format
+msgid "Deactivated by: %s"
+msgstr ""
+
+#: includes/class-plugin.php:96
+msgid "Login protection is off until the plugin is activated again."
+msgstr ""
+
+#: includes/class-plugin.php:129
+msgid "Blocking turned off (observation mode)"
+msgstr ""
+
+#. translators: %s: account.
+#: includes/class-plugin.php:130
+#, php-format
+msgid "Changed by: %s"
+msgstr ""
+
+#. Description of the plugin
+#: l2s-login-monitor.php
+msgid "See, log and block suspicious logins: login log, brute-force protection, risk score and session protection. Works with L2S Login OTP 2FA."
+msgstr ""
+
+
+#: admin/class-admin.php
+msgid "Install"
+msgstr ""
+
+msgid "Setup assistant"
+msgstr ""
+
+msgid "Start the setup assistant"
+msgstr ""
+
+msgid "L2S Login Monitor is not set up yet: it runs in observation mode with the default settings."
+msgstr ""
+
+msgid "L2S Login Monitor is set up. Check the log in a few days, then switch to blocking mode if you started in observation mode."
+msgstr ""
+
+msgid "Session reused elsewhere"
+msgstr ""
+
+msgid "Session: other browser"
+msgstr ""
+
+msgid "E-mail to the user"
+msgstr ""
+
+msgid "\"This was not me\""
+msgstr ""
+
+msgid "Reset with a foreign Host"
+msgstr ""
+
+msgid "Code required (risk)"
+msgstr ""
+
+msgid "Anonymizing networks"
+msgstr ""
+
+msgid "VPN, Tor or hosting ranges, one IP or CIDR range per line. A login from these addresses raises the risk score; it is not blocked."
+msgstr ""
+
+msgid "Sessions"
+msgstr ""
+
+msgid "Close a session when its cookie is used from another browser and another network"
+msgstr ""
+
+msgid "Strict mode: also close a session when only the network changes (may log out mobile users)"
+msgstr ""
+
+msgid "L2S Login OTP 2FA"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "Active: verification results are logged and a code can be required on a risky login."
+msgstr ""
+
+msgid "Not installed. These settings apply once L2S Login OTP 2FA is active."
+msgstr ""
+
+msgid "Ask L2S Login OTP 2FA for a code when a login is risky"
+msgstr ""
+
+msgid "Ask L2S Login OTP 2FA for a code from score"
+msgstr ""
+
+msgid "From 1 to 100. Only adds a verification step: a login is never blocked on its score alone."
+msgstr ""
+
+msgid "Tell a user by e-mail about a login from a new device, with a \"this was not me\" link"
+msgstr ""
+
+msgid "Tell a user by e-mail when their password was reset, with a \"this was not me\" link"
+msgstr ""
+
+msgid "L2S Login Monitor setup assistant"
+msgstr ""
+
+msgid "Four steps to start safely. You can change everything later in the settings."
+msgstr ""
+
+msgid "1. Mode"
+msgstr ""
+
+msgid "Observation (recommended to start)"
+msgstr ""
+
+msgid "Every login is logged and attacks are reported, but nothing is blocked. Keep it a few days and check the log for false alarms."
+msgstr ""
+
+msgid "Blocking"
+msgstr ""
+
+msgid "The limits are applied: attacking addresses are blocked and stolen sessions are closed."
+msgstr ""
+
+msgid "2. Alert e-mail"
+msgstr ""
+
+msgid "Attacks, suspicious logins, new administrators and the deactivation of the plugin are reported to this address."
+msgstr ""
+
+msgid "3. Trusted IP addresses"
+msgstr ""
+
+msgid "Never block my current address: %s"
+msgstr ""
+
+msgid "If your address changes often (mobile connection), keep the emergency solution in mind: define( 'L2SLM_DISABLE', true ); in wp-config.php."
+msgstr ""
+
+msgid "Other trusted addresses (office, VPN), one IP or CIDR range per line:"
+msgstr ""
+
+msgid "Your current address is already on the whitelist."
+msgstr ""
+
+msgid "4. Activation"
+msgstr ""
+
+msgid "Also on by default: same error message for every failed login, ?author=N scanning blocked, REST user list hidden, XML-RPC multiple calls blocked, safe redirects, session protection and e-mails to users about new devices."
+msgstr ""
+
+msgid "Activate the protection"
+msgstr ""
+
+msgid "<strong>Error:</strong> This request cannot be processed. Please open the login page from the address of the site."
+msgstr ""
+
+msgid "[%s] Your password was changed"
+msgstr ""
+
+msgid "The password of your account has just been changed."
+msgstr ""
+
+msgid "[%s] New login to your account"
+msgstr ""
+
+msgid "Your account was just used to log in from a device we had not seen before."
+msgstr ""
+
+msgid "If this was you, there is nothing to do."
+msgstr ""
+
+msgid "If this was not you, open this link: every session of your account will be closed and you will choose a new password. The link is valid for 7 days."
+msgstr ""
+
+msgid "Secure my account"
+msgstr ""
+
+msgid "This link is not valid or has expired. Log in and change your password, or contact the site administrator."
+msgstr ""
+
+msgid "You received an e-mail about a login or a password change that you did not make."
+msgstr ""
+
+msgid "After confirmation, every session of your account is closed, your current password stops working and you choose a new one."
+msgstr ""
+
+msgid "This was not me: secure my account"
+msgstr ""
+
+msgid "A user reported a login that was not theirs: %s"
+msgstr ""
+
+msgid "Every session of this account was closed and its password was replaced. The user is choosing a new password."
+msgstr ""
+
+msgid "Check the log of this account for the logins of the last days."
+msgstr ""
+
+msgid "Your sessions are closed and your password was replaced. Use \"Lost your password?\" to choose a new one."
+msgstr ""
+
+msgid "Session reused from another device: %s (session closed)"
+msgstr ""
+
+msgid "Session reused from another device: %s (observation mode, session kept)"
+msgstr ""
+
+msgid "The login cookie of this account was used from another device and another network than at login. This is the sign of a stolen cookie or of a phishing page placed in front of the site."
+msgstr ""
+
+msgid "Ask the user to change their password and check the active sessions."
+msgstr ""
+
+msgid "Attack detected or blocked"
+msgstr ""
+
+msgid "Suspicious successful login"
+msgstr ""
+
+msgid "Session reused from another device"
+msgstr ""
+
+msgid "User reported \"this was not me\""
+msgstr ""
+
+msgid "Administrator account created or promoted"
+msgstr ""
+
+msgid "L2S Login Monitor deactivated"
+msgstr ""
+
+#. translators: %s: list of database table names.
+#: admin/class-admin.php
+#, php-format
+msgid "L2S Login Monitor could not create its database tables (%s). Nothing is logged or blocked until they exist. The plugin tries again on the next admin page; if this message stays, check the database user rights or contact your host."
+msgstr ""

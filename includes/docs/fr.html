@@ -1,0 +1,123 @@
+<div class="l2slm-doc" lang="fr" style="max-width:820px;line-height:1.6">
+<h2>L2S Login Monitor — Documentation</h2>
+<p>L2S Login Monitor surveille tout ce qui se passe autour de la connexion à WordPress. Il enregistre chaque tentative, bloque les attaques par force brute, repère les connexions réussies mais inhabituelles et vous permet de fermer les sessions ouvertes. Il complète <a href="https://wordpress.org/plugins/l2s-login-otp-2fa/">L2S Login OTP 2FA</a> : celui-ci vérifie l'identité de la personne, Login Monitor surveille la connexion. Le plugin est disponible en français, anglais, espagnol et allemand.</p>
+<h3>Sommaire</h3><ul>
+<li><a href="#l2s-login-monitor-fr-0">Fonctionnement en bref</a></li>
+<li><a href="#l2s-login-monitor-fr-1">Installation et premiers pas</a></li>
+<li><a href="#l2s-login-monitor-fr-2">Tentatives de connexion et blocages</a></li>
+<li><a href="#l2s-login-monitor-fr-3">Score de risque</a></li>
+<li><a href="#l2s-login-monitor-fr-4">Balayage des comptes, XML-RPC et redirections</a></li>
+<li><a href="#l2s-login-monitor-fr-5">Journal des connexions</a></li>
+<li><a href="#l2s-login-monitor-fr-6">Sessions actives</a></li>
+<li><a href="#l2s-login-monitor-fr-7">Alertes par e-mail</a></li>
+<li><a href="#l2s-login-monitor-fr-8">Proxys, CDN et adresse IP</a></li>
+<li><a href="#l2s-login-monitor-fr-9">Confidentialité (RGPD)</a></li>
+<li><a href="#l2s-login-monitor-fr-10">Commandes WP-CLI</a></li>
+<li><a href="#l2s-login-monitor-fr-11">Langues</a></li>
+<li><a href="#l2s-login-monitor-fr-12">Dépannage</a></li>
+</ul>
+<h3 id="l2s-login-monitor-fr-0">Fonctionnement en bref</h3><ul>
+<li>Chaque connexion passe par quatre étapes : Login Monitor <strong>collecte</strong> la tentative (formulaire, WooCommerce, XML-RPC, API REST, mots de passe d'application, cookies), la <strong>détection</strong> compte les échecs et calcule un score, les <strong>règles</strong> décident de l'action, puis l'action est appliquée et la ligne est écrite dans le <strong>journal</strong>.</li>
+<li><strong>Mode observation</strong> (par défaut) : tout est enregistré, rien n'est bloqué automatiquement. Le journal montre ce qui aurait été bloqué (actions commençant par <code>observe_</code>).</li>
+<li><strong>Mode blocage</strong> : les limites sont appliquées. Passez dans ce mode après quelques jours d'observation.</li>
+<li>Les blocages manuels et la liste noire s'appliquent dans les deux modes.</li>
+<li>Aucune donnée ne quitte votre site : pas de service externe, pas de compte à créer.</li>
+</ul>
+<h3 id="l2s-login-monitor-fr-1">Installation et premiers pas</h3><ul>
+<li>Copiez le dossier <code>l2s-login-monitor</code> dans <code>wp-content/plugins/</code>, ou envoyez le fichier zip depuis Extensions → Ajouter, puis activez « L2S Login Monitor ».</li>
+<li>À l'activation, votre adresse IP actuelle est ajoutée à la <strong>liste blanche</strong> : vous ne pouvez pas vous bloquer vous-même.</li>
+<li>Ouvrez ensuite <strong>L2S Login Monitor → Assistant de démarrage</strong> : quatre étapes (mode, e-mail d'alerte, adresses de confiance, activation) pour démarrer sans risque.</li>
+<li>Ouvrez <strong>L2S Login Monitor → Réglages</strong> : vérifiez l'e-mail d'alerte, la liste blanche et, si votre site est derrière Cloudflare ou un répartiteur de charge, les proxys de confiance.</li>
+<li>Consultez <strong>L2S Login Monitor → Vue d'ensemble</strong> : les cartes des dernières 24 heures et la « Vérification de la protection » indiquent ce qui reste à faire (HTTPS, XML-RPC, double authentification…).</li>
+<li>Après quelques jours, passez le <strong>Mode</strong> sur « Blocage ».</li>
+<li>En cas d'urgence, ajoutez <code>define( 'L2SLM_DISABLE', true );</code> dans <code>wp-config.php</code> : Login Monitor ne bloque et n'enregistre plus rien jusqu'à ce que vous retiriez la ligne.</li>
+</ul>
+<h3 id="l2s-login-monitor-fr-2">Tentatives de connexion et blocages</h3><ul>
+<li>Login Monitor compte les échecs sur une <strong>fenêtre</strong> de 15 minutes (réglable), à trois niveaux :
+<ul>
+<li><strong>Une IP sur un même compte</strong> (5 échecs par défaut) : l'IP est bloquée pour ce compte seulement. Le compte reste utilisable ailleurs.</li>
+<li><strong>Une IP sur tous les comptes</strong> (20 échecs) : l'IP est bloquée pour tous les comptes et une alerte part.</li>
+<li><strong>Un compte depuis plusieurs IP</strong> (50 échecs) : alerte seulement. Le compte n'est jamais verrouillé, pour qu'un attaquant ne puisse pas vous empêcher de vous connecter.</li>
+</ul></li>
+<li>Le premier blocage dure 15 minutes ; chaque nouveau blocage de la même cible dans les 24 heures double la durée, jusqu'à 24 heures.</li>
+<li>Une personne bloquée voit un message avec une <strong>référence</strong> (par exemple <code>S000042</code>, ou <code>BL-…</code> pour la liste noire). Donnée à l'administrateur, elle permet de retrouver le blocage dans <strong>Blocages et listes</strong>.</li>
+<li><strong>Blocages et listes</strong> : liste des blocages en cours, bouton « Débloquer », blocage manuel d'une IP (1 heure, 24 heures, 7 jours ou définitif). Vous ne pouvez pas bloquer votre propre IP.</li>
+<li><strong>Liste blanche</strong> et <strong>liste noire</strong> (Réglages) : une adresse IP ou une plage CIDR par ligne, par exemple <code>203.0.113.0/24</code>. La liste blanche passe toujours en premier.</li>
+</ul>
+<h3 id="l2s-login-monitor-fr-3">Score de risque</h3><ul>
+<li>Chaque connexion réussie reçoit un score de 0 à 100, expliqué par les signaux qui l'ont déclenché (visibles en survolant le score dans le journal).</li>
+<li>Signaux : <strong>nouvel appareil</strong> (navigateur et système jamais vus pour ce compte, +20), <strong>réussite après échecs</strong> sur le même compte (+35), <strong>IP déjà vue en échec</strong> (+25), <strong>heure inhabituelle</strong> (heure jamais vue pour ce compte, après 10 connexions, +10), <strong>réseau anonymisant</strong> (plages VPN, Tor ou hébergeur que vous indiquez dans les réglages, +20).</li>
+<li>Les signaux sont regroupés par catégorie (appareil, lieu, réseau, comportement) : dans une même catégorie, seul le plus fort compte, pour ne pas compter deux fois un même changement.</li>
+<li>Pour un administrateur ou un éditeur, le score est multiplié par 1,3. Il est plafonné à 100.</li>
+<li>Seuils par défaut : moins de 30 = normal, de 30 à 59 = attention (orange), 60 et plus = suspect (rouge, alerte par e-mail). Ils sont réglables.</li>
+<li>Le score ne bloque jamais à lui seul. Il alerte et, avec <a href="https://wordpress.org/plugins/l2s-login-otp-2fa/">L2S Login OTP 2FA</a>, peut exiger un code de vérification à partir du seuil réglé dans Réglages → L2S Login OTP 2FA (dès que ce plugin fournit ses points d'intégration).</li>
+<li>La première connexion d'un compte n'est pas comptée comme « nouvel appareil » : il n'y a pas encore d'historique.</li>
+<li>Les signaux de lieu (nouveau pays, voyage impossible, connexions simultanées), le pays dans le journal et le blocage par pays font partie du module <strong>Pro</strong>.</li>
+</ul>
+<h3 id="l2s-login-monitor-fr-4">Balayage des comptes, XML-RPC et redirections</h3><ul>
+<li><strong>Message d'erreur identique</strong> pour un compte inconnu et un mauvais mot de passe : un attaquant ne peut pas savoir quels identifiants existent.</li>
+<li><strong>Balayage <code>?author=N</code></strong> bloqué : ces adresses renvoient vers l'accueil au lieu de révéler l'identifiant.</li>
+<li><strong>Liste des utilisateurs de l'API REST</strong> masquée aux visiteurs ; l'éditeur de WordPress continue de fonctionner pour les utilisateurs connectés.</li>
+<li><strong>XML-RPC</strong> : par défaut, <code>system.multicall</code> est bloqué (il permet d'essayer des centaines de mots de passe en une requête). Vous pouvez aussi désactiver XML-RPC entièrement, sauf si Jetpack ou l'application mobile WordPress en ont besoin.</li>
+<li><strong>Redirections sûres</strong> : après connexion, déconnexion ou mot de passe oublié, seules les adresses de votre site et des domaines de confiance déclarés sont acceptées. Les autres sont refusées et notées dans le journal.</li>
+<li><strong>Réinitialisation du mot de passe</strong> : au-delà de 5 demandes par heure depuis la même IP, les demandes sont refusées (en mode blocage).</li>
+</ul>
+<h3 id="l2s-login-monitor-fr-5">Journal des connexions</h3><ul>
+<li>Toute connexion réussie, échouée ou bloquée laisse une ligne, ainsi que les déconnexions, les cookies non valides, les mots de passe d'application, les réinitialisations de mot de passe, les nouveaux comptes, les changements de rôle, les blocages, les sessions fermées et les changements de réglages.</li>
+<li>Chaque ligne indique la date, l'utilisateur, l'adresse IP, l'appareil, le point d'entrée (wp-login, WooCommerce, XML-RPC, REST…), le score et la décision prise.</li>
+<li>Les mots de passe et les codes de vérification ne sont jamais enregistrés. Un identifiant inconnu est tronqué et marqué « (unknown) », car un utilisateur peut avoir tapé son mot de passe dans ce champ.</li>
+<li>Filtres : période, type, résultat, point d'entrée, utilisateur, IP, score minimum. Le bouton <strong>Exporter en CSV</strong> exporte la sélection ; les cellules sont protégées contre l'injection de formules dans Excel.</li>
+<li>Le journal est conservé 90 jours par défaut (de 7 à 90 jours, jusqu’à 365 jours avec le module Pro) ; les lignes plus anciennes sont supprimées chaque jour.</li>
+<li>Les administrateurs voient le journal. Pour le montrer à un autre rôle sans lui donner tous les droits, donnez-lui la capacité <code>l2slm_view</code>.</li>
+</ul>
+<h3 id="l2s-login-monitor-fr-6">Sessions actives</h3><ul>
+<li><strong>L2S Login Monitor → Sessions actives</strong> liste toutes les sessions ouvertes : utilisateur, rôle, IP, appareil, connexion, dernière activité (mise à jour au plus toutes les 5 minutes) et expiration.</li>
+<li>Actions : <strong>Fermer</strong> une session, <strong>Tout fermer pour cet utilisateur</strong>, ou <strong>Fermer toutes les sessions sauf la mienne</strong>. La personne est déconnectée à sa prochaine action sur le site.</li>
+<li>Un administrateur <strong>ne peut pas fermer les sessions d'un autre administrateur</strong>. Chacun peut fermer ses propres autres sessions. Votre session actuelle n'est jamais fermée depuis la liste.</li>
+<li>Dans <strong>Utilisateurs → Profil</strong>, la section « Mes sessions » permet à chaque utilisateur de voir ses appareils connectés et de fermer les autres.</li>
+<li>La personne dont un autre utilisateur ferme la session reçoit un e-mail dans sa langue (désactivable dans Réglages → Alertes).</li>
+<li>Si l'ancien cookie est réutilisé, le journal l'indique comme « Accès avec une session fermée ».</li>
+<li><strong>Protection des sessions</strong> : chaque session est liée au navigateur et au réseau de la connexion. Si son cookie est utilisé depuis un autre navigateur <em>et</em> un autre réseau (cookie volé, page de phishing placée devant le site), la session est fermée et une alerte part. Un simple changement de réseau (mobile, Wi-Fi, VPN) est normal ; un mode strict existe dans Réglages → Sessions.</li>
+</ul>
+<h3 id="l2s-login-monitor-fr-7">Alertes par e-mail</h3><ul>
+<li>Alertes envoyées : attaque détectée ou bloquée, connexion réussie suspecte, création ou promotion d'un compte administrateur, désactivation de L2S Login Monitor, passage du mode blocage au mode observation.</li>
+<li>Elles partent à l'adresse choisie dans Réglages → Alertes, ou à défaut à l'e-mail d'administration du site.</li>
+<li>Une même alerte (même règle, même IP) n'est envoyée qu'une fois par période de 15 minutes.</li>
+<li>Les alertes sont rédigées dans la langue du site, jamais dans celle de la personne qui tente de se connecter.</li>
+<li><strong>E-mails aux utilisateurs</strong> : après une connexion depuis un nouvel appareil et après une réinitialisation du mot de passe, l'utilisateur reçoit la date, l'appareil et l'adresse IP, avec un lien <strong>« ce n'était pas moi »</strong>. Après confirmation, toutes les sessions du compte sont fermées et il choisit un nouveau mot de passe ; l'administrateur est alerté.</li>
+<li>WordPress doit pouvoir envoyer des e-mails : utilisez une extension SMTP si nécessaire.</li>
+</ul>
+<h3 id="l2s-login-monitor-fr-8">Proxys, CDN et adresse IP</h3><ul>
+<li>Par défaut, Login Monitor utilise l'adresse de la connexion (<code>REMOTE_ADDR</code>). Les en-têtes comme <code>X-Forwarded-For</code> sont ignorés, car n'importe qui peut les falsifier.</li>
+<li>Si votre site est derrière Cloudflare, un CDN ou un répartiteur de charge, déclarez leurs adresses dans <strong>Proxys de confiance</strong> et choisissez l'en-tête (X-Forwarded-For ou CF-Connecting-IP). Sinon, toutes les connexions sembleront venir du proxy.</li>
+</ul>
+<h3 id="l2s-login-monitor-fr-9">Confidentialité (RGPD)</h3><ul>
+<li>Les données (adresse IP, identifiant, appareil, date) restent sur votre site et ne sont envoyées à aucun tiers.</li>
+<li>Option <strong>Anonymiser les adresses IP</strong> : la dernière partie de l'adresse est masquée dans le journal.</li>
+<li>Login Monitor se branche sur les outils de WordPress : Outils → Exporter / Effacer les données personnelles. Un texte est proposé pour votre politique de confidentialité (Réglages → Confidentialité).</li>
+<li>Quand un utilisateur est supprimé, ses lignes du journal et ses appareils connus sont supprimés.</li>
+<li>À la suppression du plugin, toutes ses tables et ses réglages sont effacés, sauf si « Conserver les données » est coché.</li>
+</ul>
+<h3 id="l2s-login-monitor-fr-10">Commandes WP-CLI</h3><ul>
+<li><code>wp l2s-login-monitor log --limit=20 --ip=&lt;ip&gt; --user=&lt;identifiant&gt;</code> : dernières lignes du journal.</li>
+<li><code>wp l2s-login-monitor block &lt;ip&gt; --minutes=60</code> et <code>wp l2s-login-monitor unblock &lt;ip&gt;</code> : bloquer ou débloquer une IP (0 minute = définitif).</li>
+<li><code>wp l2s-login-monitor blocks</code> : blocages en cours.</li>
+<li><code>wp l2s-login-monitor sessions</code>, <code>wp l2s-login-monitor sessions close &lt;identifiant&gt; --all</code> ou <code>--session=&lt;id&gt;</code> : lister ou fermer des sessions. Depuis le serveur, la règle entre administrateurs ne s'applique pas.</li>
+</ul>
+<h3 id="l2s-login-monitor-fr-11">Langues</h3><ul>
+<li>L'interface suit la langue de votre profil, puis celle du site. La page de connexion suit le sélecteur de langue de WordPress.</li>
+<li>Les variantes régionales (français du Canada, espagnol du Mexique, allemand de Suisse…) utilisent la traduction de base. Toute autre langue s'affiche en anglais.</li>
+</ul>
+<h3 id="l2s-login-monitor-fr-12">Dépannage</h3><ul>
+<li><strong>Je suis bloqué</strong> : attendez la fin du blocage, ou débloquez avec <code>wp l2s-login-monitor unblock &lt;ip&gt;</code>, ou ajoutez temporairement <code>define( 'L2SLM_DISABLE', true );</code> dans <code>wp-config.php</code>.</li>
+<li><strong>Rien n'est jamais compté ni bloqué</strong> : vérifiez que vous testez depuis une IP qui n'est pas dans la liste blanche, et que le mode est sur « Blocage ».</li>
+<li><strong>Toutes les connexions ont la même IP</strong> : votre site est derrière un proxy ; déclarez-le dans Proxys de confiance.</li>
+<li><strong>Les alertes n'arrivent pas</strong> : testez l'envoi d'e-mails de WordPress (extension SMTP) et vérifiez l'adresse d'alerte.</li>
+<li><strong>Jetpack ou l'application mobile ne se connecte plus</strong> : remettez XML-RPC sur « Activé, sans system.multicall ».</li>
+<li><strong>Une autre extension de sécurité est active</strong> : la Vérification de la protection le signale. Évitez deux limitations de connexion en même temps.</li>
+</ul>
+<hr>
+<h3>À propos de L2S.io</h3>
+<p><strong>L2S.io</strong> (Landolsi Smart Solution) est une société tunisienne basée à Sousse. Elle conçoit des agents IA, des solutions de sécurité informatique, des plugins et extensions pour CRM, CMS et ERP, ainsi que des chatbots.</p>
+<p style="color:#50575e">Développé par <a href="https://www.l2s.io" target="_blank" rel="noopener">L2S.io</a> · Contact : <a href="mailto:idea@L2S.io">idea@L2S.io</a></p>
+</div>

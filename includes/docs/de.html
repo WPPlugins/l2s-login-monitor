@@ -1,0 +1,123 @@
+<div class="l2slm-doc" lang="de" style="max-width:820px;line-height:1.6">
+<h2>L2S Login Monitor — Dokumentation</h2>
+<p>L2S Login Monitor überwacht alles rund um die Anmeldung bei WordPress. Es protokolliert jeden Versuch, sperrt Brute-Force-Angriffe, erkennt erfolgreiche, aber ungewöhnliche Anmeldungen und lässt Sie offene Sitzungen beenden. Es ergänzt <a href="https://wordpress.org/plugins/l2s-login-otp-2fa/">L2S Login OTP 2FA</a>: dieses prüft die Identität der Person, Login Monitor überwacht die Anmeldung. Das Plugin ist auf Deutsch, Englisch, Französisch und Spanisch verfügbar.</p>
+<h3>Inhalt</h3><ul>
+<li><a href="#l2s-login-monitor-de-0">Funktionsweise</a></li>
+<li><a href="#l2s-login-monitor-de-1">Installation und erste Schritte</a></li>
+<li><a href="#l2s-login-monitor-de-2">Anmeldeversuche und Sperren</a></li>
+<li><a href="#l2s-login-monitor-de-3">Risiko-Score</a></li>
+<li><a href="#l2s-login-monitor-de-4">Benutzernamen-Scan, XML-RPC und Weiterleitungen</a></li>
+<li><a href="#l2s-login-monitor-de-5">Anmeldeprotokoll</a></li>
+<li><a href="#l2s-login-monitor-de-6">Aktive Sitzungen</a></li>
+<li><a href="#l2s-login-monitor-de-7">E-Mail-Warnungen</a></li>
+<li><a href="#l2s-login-monitor-de-8">Proxys, CDN und IP-Adresse</a></li>
+<li><a href="#l2s-login-monitor-de-9">Datenschutz (DSGVO)</a></li>
+<li><a href="#l2s-login-monitor-de-10">WP-CLI-Befehle</a></li>
+<li><a href="#l2s-login-monitor-de-11">Sprachen</a></li>
+<li><a href="#l2s-login-monitor-de-12">Fehlerbehebung</a></li>
+</ul>
+<h3 id="l2s-login-monitor-de-0">Funktionsweise</h3><ul>
+<li>Jede Anmeldung durchläuft vier Schritte: Login Monitor <strong>erfasst</strong> den Versuch (Anmeldeformular, WooCommerce, XML-RPC, REST-API, Anwendungspasswörter, Cookies), die <strong>Erkennung</strong> zählt Fehlversuche und berechnet einen Score, die <strong>Regeln</strong> entscheiden über die Aktion, dann wird die Aktion ausgeführt und eine Zeile ins <strong>Protokoll</strong> geschrieben.</li>
+<li><strong>Beobachtungsmodus</strong> (Standard): Alles wird protokolliert, nichts wird automatisch gesperrt. Das Protokoll zeigt, was gesperrt worden wäre (Aktionen, die mit <code>observe_</code> beginnen).</li>
+<li><strong>Sperrmodus</strong>: Die Grenzwerte werden angewendet. Wechseln Sie nach einigen Tagen Beobachtung in diesen Modus.</li>
+<li>Manuelle Sperren und die Sperrliste gelten in beiden Modi.</li>
+<li>Keine Daten verlassen Ihre Website: kein externer Dienst, kein Konto erforderlich.</li>
+</ul>
+<h3 id="l2s-login-monitor-de-1">Installation und erste Schritte</h3><ul>
+<li>Kopieren Sie den Ordner <code>l2s-login-monitor</code> nach <code>wp-content/plugins/</code> oder laden Sie die ZIP-Datei unter Plugins → Neues Plugin hinzufügen hoch und aktivieren Sie „L2S Login Monitor“.</li>
+<li>Bei der Aktivierung wird Ihre aktuelle IP-Adresse in die <strong>Positivliste</strong> eingetragen: Sie können sich nicht selbst aussperren.</li>
+<li>Öffnen Sie danach <strong>L2S Login Monitor → Einrichtungsassistent</strong>: vier Schritte (Modus, Warn-E-Mail, vertrauenswürdige Adressen, Aktivierung) für einen sicheren Start.</li>
+<li>Öffnen Sie <strong>L2S Login Monitor → Einstellungen</strong>: Prüfen Sie die E-Mail für Warnungen, die Positivliste und – falls Ihre Website hinter Cloudflare oder einem Load Balancer liegt – die vertrauenswürdigen Proxys.</li>
+<li>Sehen Sie sich <strong>L2S Login Monitor → Übersicht</strong> an: Die Karten der letzten 24 Stunden und die „Schutzprüfung“ zeigen, was noch zu tun ist (HTTPS, XML-RPC, Zwei-Faktor-Authentifizierung …).</li>
+<li>Stellen Sie nach einigen Tagen den <strong>Modus</strong> auf „Sperren“.</li>
+<li>Im Notfall fügen Sie <code>define( 'L2SLM_DISABLE', true );</code> in <code>wp-config.php</code> ein: Login Monitor sperrt und protokolliert nichts mehr, bis Sie die Zeile entfernen.</li>
+</ul>
+<h3 id="l2s-login-monitor-de-2">Anmeldeversuche und Sperren</h3><ul>
+<li>Login Monitor zählt Fehlversuche in einem <strong>Zeitraum</strong> von 15 Minuten (einstellbar), auf drei Ebenen:
+<ul>
+<li><strong>Eine IP bei einem Konto</strong> (standardmäßig 5 Fehlversuche): Die IP wird nur für dieses Konto gesperrt. Das Konto bleibt von anderen Orten aus nutzbar.</li>
+<li><strong>Eine IP bei beliebigen Konten</strong> (20 Fehlversuche): Die IP wird für alle Konten gesperrt und eine Warnung wird gesendet.</li>
+<li><strong>Ein Konto von mehreren IPs</strong> (50 Fehlversuche): nur Warnung. Das Konto wird nie gesperrt, damit ein Angreifer Sie nicht aussperren kann.</li>
+</ul></li>
+<li>Die erste Sperre dauert 15 Minuten; jede neue Sperre desselben Ziels innerhalb von 24 Stunden verdoppelt die Dauer, bis zu 24 Stunden.</li>
+<li>Eine gesperrte Person sieht eine Meldung mit einer <strong>Referenz</strong> (zum Beispiel <code>S000042</code> oder <code>BL-…</code> für die Sperrliste). Damit findet der Administrator die Sperre unter <strong>Sperren und Listen</strong>.</li>
+<li><strong>Sperren und Listen</strong>: aktive Sperren, Schaltfläche „Entsperren“ und manuelle Sperre einer IP (1 Stunde, 24 Stunden, 7 Tage oder dauerhaft). Ihre eigene IP können Sie nicht sperren.</li>
+<li><strong>Positivliste</strong> und <strong>Sperrliste</strong> (Einstellungen): eine IP-Adresse oder ein CIDR-Bereich pro Zeile, zum Beispiel <code>203.0.113.0/24</code>. Die Positivliste hat immer Vorrang.</li>
+</ul>
+<h3 id="l2s-login-monitor-de-3">Risiko-Score</h3><ul>
+<li>Jede erfolgreiche Anmeldung erhält einen Score von 0 bis 100, erklärt durch die ausgelösten Signale (sichtbar, wenn Sie im Protokoll mit der Maus über den Score fahren).</li>
+<li>Signale: <strong>neues Gerät</strong> (Browser und System für dieses Konto noch nie gesehen, +20), <strong>Erfolg nach Fehlversuchen</strong> beim selben Konto (+35), <strong>IP bereits mit Fehlversuchen</strong> (+25), <strong>ungewöhnliche Uhrzeit</strong> (eine für dieses Konto nie gesehene Stunde, nach 10 Anmeldungen, +10), <strong>anonymisierendes Netz</strong> (VPN-, Tor- oder Hosting-Bereiche, die Sie in den Einstellungen angeben, +20).</li>
+<li>Die Signale sind nach Kategorien gruppiert (Gerät, Standort, Netzwerk, Verhalten): Innerhalb einer Kategorie zählt nur das stärkste, damit dieselbe Änderung nicht doppelt zählt.</li>
+<li>Bei Administratoren und Redakteuren wird der Score mit 1,3 multipliziert. Er ist auf 100 begrenzt.</li>
+<li>Standardschwellen: unter 30 = normal, 30 bis 59 = Warnung (orange), ab 60 = verdächtig (rot, E-Mail-Warnung). Sie sind einstellbar.</li>
+<li>Der Score sperrt nie allein. Er warnt und kann mit <a href="https://wordpress.org/plugins/l2s-login-otp-2fa/">L2S Login OTP 2FA</a> ab dem unter Einstellungen → L2S Login OTP 2FA festgelegten Schwellenwert einen Bestätigungscode verlangen (sobald dieses Plugin seine Integrationspunkte bereitstellt).</li>
+<li>Die allererste Anmeldung eines Kontos zählt nicht als „neues Gerät“: Es gibt noch keinen Verlauf.</li>
+<li>Ortsbezogene Signale (neues Land, unmögliche Reise, gleichzeitige Anmeldungen), das Land im Protokoll und die Sperre nach Ländern gehören zum <strong>Pro</strong>-Modul.</li>
+</ul>
+<h3 id="l2s-login-monitor-de-4">Benutzernamen-Scan, XML-RPC und Weiterleitungen</h3><ul>
+<li><strong>Gleiche Fehlermeldung</strong> für ein unbekanntes Konto und ein falsches Passwort: Ein Angreifer kann nicht erkennen, welche Benutzernamen existieren.</li>
+<li><strong><code>?author=N</code>-Scan</strong> gesperrt: Diese Adressen führen zur Startseite, statt den Benutzernamen zu verraten.</li>
+<li><strong>Benutzerliste der REST-API</strong> vor Besuchern verborgen; der WordPress-Editor funktioniert für angemeldete Benutzer weiter.</li>
+<li><strong>XML-RPC</strong>: Standardmäßig ist <code>system.multicall</code> gesperrt (damit lassen sich Hunderte Passwörter in einer Anfrage testen). Sie können XML-RPC auch ganz abschalten, sofern Jetpack oder die WordPress-App es nicht benötigen.</li>
+<li><strong>Sichere Weiterleitungen</strong>: Nach An- oder Abmeldung oder „Passwort vergessen“ werden nur Adressen Ihrer Website und der angegebenen vertrauenswürdigen Domains akzeptiert. Andere werden abgelehnt und protokolliert.</li>
+<li><strong>Passwort zurücksetzen</strong>: Ab 5 Anfragen pro Stunde von derselben IP werden weitere abgelehnt (im Sperrmodus).</li>
+</ul>
+<h3 id="l2s-login-monitor-de-5">Anmeldeprotokoll</h3><ul>
+<li>Jede erfolgreiche, fehlgeschlagene oder gesperrte Anmeldung erzeugt eine Zeile, ebenso Abmeldungen, ungültige Cookies, Anwendungspasswörter, Passwort-Zurücksetzungen, neue Konten, Rollenänderungen, Sperren, beendete Sitzungen und Änderungen der Einstellungen.</li>
+<li>Jede Zeile zeigt Datum, Benutzer, IP-Adresse, Gerät, Zugangspunkt (wp-login, WooCommerce, XML-RPC, REST …), Score und die getroffene Entscheidung.</li>
+<li>Passwörter und Bestätigungscodes werden nie gespeichert. Ein unbekannter Benutzername wird gekürzt und mit „(unknown)“ markiert, da ein Benutzer sein Passwort in dieses Feld getippt haben könnte.</li>
+<li>Filter: Zeitraum, Typ, Ergebnis, Zugangspunkt, Benutzer, IP, Mindest-Score. <strong>Als CSV exportieren</strong> exportiert die Auswahl; die Zellen sind gegen Formel-Injection in Excel geschützt.</li>
+<li>Das Protokoll wird standardmäßig 90 Tage aufbewahrt (7 bis 90 Tage, mit dem Pro-Add-on bis 365 Tage); ältere Einträge werden täglich gelöscht.</li>
+<li>Administratoren sehen das Protokoll. Um es einer anderen Rolle ohne volle Rechte zu zeigen, geben Sie ihr die Berechtigung <code>l2slm_view</code>.</li>
+</ul>
+<h3 id="l2s-login-monitor-de-6">Aktive Sitzungen</h3><ul>
+<li><strong>L2S Login Monitor → Aktive Sitzungen</strong> listet alle offenen Sitzungen: Benutzer, Rolle, IP, Gerät, Anmeldezeit, letzte Aktivität (höchstens alle 5 Minuten aktualisiert) und Ablauf.</li>
+<li>Aktionen: eine Sitzung <strong>Beenden</strong>, <strong>Alle für diesen Benutzer beenden</strong> oder <strong>Alle Sitzungen außer meiner beenden</strong>. Die Person wird bei ihrer nächsten Aktion auf der Website abgemeldet.</li>
+<li>Ein Administrator <strong>kann die Sitzungen eines anderen Administrators nicht beenden</strong>. Jeder kann seine eigenen anderen Sitzungen beenden. Ihre aktuelle Sitzung wird nie aus der Liste beendet.</li>
+<li>Unter <strong>Benutzer → Profil</strong> zeigt der Abschnitt „Meine Sitzungen“ jedem Benutzer seine angemeldeten Geräte und lässt ihn die anderen beenden.</li>
+<li>Wird die Sitzung eines Benutzers von jemand anderem beendet, erhält er eine E-Mail in seiner Sprache (abschaltbar unter Einstellungen → Warnungen).</li>
+<li>Wird das alte Cookie erneut verwendet, zeigt das Protokoll „Zugriff mit beendeter Sitzung“.</li>
+<li><strong>Sitzungsschutz</strong>: Jede Sitzung ist an den Browser und das Netz der Anmeldung gebunden. Wird ihr Cookie von einem anderen Browser <em>und</em> einem anderen Netz verwendet (gestohlenes Cookie, vorgeschaltete Phishing-Seite), wird die Sitzung beendet und eine Warnung gesendet. Ein reiner Netzwechsel (Mobilfunk, WLAN, VPN) ist normal; unter Einstellungen → Sitzungen gibt es einen strengen Modus.</li>
+</ul>
+<h3 id="l2s-login-monitor-de-7">E-Mail-Warnungen</h3><ul>
+<li>Gesendete Warnungen: Angriff erkannt oder gesperrt, verdächtige erfolgreiche Anmeldung, Administratorkonto erstellt oder befördert, L2S Login Monitor deaktiviert, Wechsel vom Sperr- in den Beobachtungsmodus.</li>
+<li>Sie gehen an die unter Einstellungen → Warnungen angegebene Adresse, sonst an die Administrator-E-Mail der Website.</li>
+<li>Dieselbe Warnung (gleiche Regel, gleiche IP) wird höchstens einmal alle 15 Minuten gesendet.</li>
+<li>Warnungen werden in der Sprache der Website verfasst, nie in der Sprache der Person, die sich anmelden will.</li>
+<li><strong>E-Mails an Benutzer</strong>: Nach einer Anmeldung von einem neuen Gerät und nach dem Zurücksetzen des Passworts erhält der Benutzer Datum, Gerät und IP-Adresse mit einem Link <strong>„Das war ich nicht“</strong>. Nach Bestätigung werden alle Sitzungen des Kontos beendet und er wählt ein neues Passwort; der Administrator wird gewarnt.</li>
+<li>WordPress muss E-Mails versenden können: Verwenden Sie bei Bedarf ein SMTP-Plugin.</li>
+</ul>
+<h3 id="l2s-login-monitor-de-8">Proxys, CDN und IP-Adresse</h3><ul>
+<li>Standardmäßig verwendet Login Monitor die Adresse der Verbindung (<code>REMOTE_ADDR</code>). Header wie <code>X-Forwarded-For</code> werden ignoriert, da jeder sie fälschen kann.</li>
+<li>Liegt Ihre Website hinter Cloudflare, einem CDN oder einem Load Balancer, tragen Sie deren Adressen unter <strong>Vertrauenswürdige Proxys</strong> ein und wählen Sie den Header (X-Forwarded-For oder CF-Connecting-IP). Sonst scheinen alle Anmeldungen vom Proxy zu kommen.</li>
+</ul>
+<h3 id="l2s-login-monitor-de-9">Datenschutz (DSGVO)</h3><ul>
+<li>Die Daten (IP-Adresse, Benutzername, Gerät, Datum) bleiben auf Ihrer Website und werden nicht an Dritte gesendet.</li>
+<li>Option <strong>IP-Adressen im Protokoll anonymisieren</strong>: Der letzte Teil der Adresse wird im Protokoll verborgen.</li>
+<li>Login Monitor nutzt die Werkzeuge von WordPress: Werkzeuge → Personenbezogene Daten exportieren / löschen. Für Ihre Datenschutzerklärung wird ein Text vorgeschlagen (Einstellungen → Datenschutz).</li>
+<li>Wird ein Benutzer gelöscht, werden seine Protokolleinträge und bekannten Geräte gelöscht.</li>
+<li>Beim Löschen des Plugins werden alle Tabellen und Einstellungen entfernt, außer „Daten beim Löschen des Plugins behalten“ ist aktiviert.</li>
+</ul>
+<h3 id="l2s-login-monitor-de-10">WP-CLI-Befehle</h3><ul>
+<li><code>wp l2s-login-monitor log --limit=20 --ip=&lt;ip&gt; --user=&lt;benutzername&gt;</code>: letzte Protokolleinträge.</li>
+<li><code>wp l2s-login-monitor block &lt;ip&gt; --minutes=60</code> und <code>wp l2s-login-monitor unblock &lt;ip&gt;</code>: eine IP sperren oder entsperren (0 Minuten = dauerhaft).</li>
+<li><code>wp l2s-login-monitor blocks</code>: aktive Sperren.</li>
+<li><code>wp l2s-login-monitor sessions</code>, <code>wp l2s-login-monitor sessions close &lt;benutzername&gt; --all</code> oder <code>--session=&lt;id&gt;</code>: Sitzungen auflisten oder beenden. Auf dem Server gilt die Regel zwischen Administratoren nicht.</li>
+</ul>
+<h3 id="l2s-login-monitor-de-11">Sprachen</h3><ul>
+<li>Die Oberfläche folgt der Sprache Ihres Profils, sonst der Sprache der Website. Die Anmeldeseite folgt der Sprachauswahl von WordPress.</li>
+<li>Regionale Varianten (Schweizer Deutsch, kanadisches Französisch, mexikanisches Spanisch …) verwenden die Basisübersetzung. Jede andere Sprache wird auf Englisch angezeigt.</li>
+</ul>
+<h3 id="l2s-login-monitor-de-12">Fehlerbehebung</h3><ul>
+<li><strong>Ich bin gesperrt</strong>: Warten Sie das Ende der Sperre ab, führen Sie <code>wp l2s-login-monitor unblock &lt;ip&gt;</code> aus oder fügen Sie vorübergehend <code>define( 'L2SLM_DISABLE', true );</code> in <code>wp-config.php</code> ein.</li>
+<li><strong>Es wird nie etwas gezählt oder gesperrt</strong>: Prüfen Sie, ob Sie von einer IP testen, die nicht auf der Positivliste steht, und ob der Modus auf „Sperren“ steht.</li>
+<li><strong>Alle Anmeldungen haben dieselbe IP</strong>: Ihre Website liegt hinter einem Proxy; tragen Sie ihn unter Vertrauenswürdige Proxys ein.</li>
+<li><strong>Warnungen kommen nicht an</strong>: Testen Sie den E-Mail-Versand von WordPress (SMTP-Plugin) und prüfen Sie die Warnadresse.</li>
+<li><strong>Jetpack oder die App verbindet sich nicht mehr</strong>: Stellen Sie XML-RPC wieder auf „Aktiv, ohne system.multicall“.</li>
+<li><strong>Ein anderes Sicherheits-Plugin ist aktiv</strong>: Die Schutzprüfung meldet es. Vermeiden Sie zwei Anmeldebegrenzungen gleichzeitig.</li>
+</ul>
+<hr>
+<h3>Über L2S.io</h3>
+<p><strong>L2S.io</strong> (Landolsi Smart Solution) ist ein tunesisches Unternehmen mit Sitz in Sousse. Es entwickelt KI-Agenten, IT-Sicherheitslösungen, Plugins und Erweiterungen für CRM, CMS und ERP sowie Chatbots.</p>
+<p style="color:#50575e">Entwickelt von <a href="https://www.l2s.io" target="_blank" rel="noopener">L2S.io</a> · Kontakt: <a href="mailto:idea@L2S.io">idea@L2S.io</a></p>
+</div>

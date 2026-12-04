@@ -1,0 +1,123 @@
+<div class="l2slm-doc" lang="es" style="max-width:820px;line-height:1.6">
+<h2>L2S Login Monitor — Documentación</h2>
+<p>L2S Login Monitor vigila todo lo que ocurre alrededor del acceso a WordPress. Registra cada intento, bloquea los ataques de fuerza bruta, detecta los accesos correctos pero inusuales y le permite cerrar las sesiones abiertas. Complementa a <a href="https://wordpress.org/plugins/l2s-login-otp-2fa/">L2S Login OTP 2FA</a>: este verifica la identidad de la persona y Login Monitor vigila el acceso. El plugin está disponible en español, francés, inglés y alemán.</p>
+<h3>Índice</h3><ul>
+<li><a href="#l2s-login-monitor-es-0">Funcionamiento</a></li>
+<li><a href="#l2s-login-monitor-es-1">Instalación y primeros pasos</a></li>
+<li><a href="#l2s-login-monitor-es-2">Intentos de acceso y bloqueos</a></li>
+<li><a href="#l2s-login-monitor-es-3">Puntuación de riesgo</a></li>
+<li><a href="#l2s-login-monitor-es-4">Rastreo de usuarios, XML-RPC y redirecciones</a></li>
+<li><a href="#l2s-login-monitor-es-5">Registro de accesos</a></li>
+<li><a href="#l2s-login-monitor-es-6">Sesiones activas</a></li>
+<li><a href="#l2s-login-monitor-es-7">Alertas por correo</a></li>
+<li><a href="#l2s-login-monitor-es-8">Proxies, CDN y dirección IP</a></li>
+<li><a href="#l2s-login-monitor-es-9">Privacidad (RGPD)</a></li>
+<li><a href="#l2s-login-monitor-es-10">Comandos WP-CLI</a></li>
+<li><a href="#l2s-login-monitor-es-11">Idiomas</a></li>
+<li><a href="#l2s-login-monitor-es-12">Solución de problemas</a></li>
+</ul>
+<h3 id="l2s-login-monitor-es-0">Funcionamiento</h3><ul>
+<li>Cada acceso pasa por cuatro pasos: Login Monitor <strong>recoge</strong> el intento (formulario, WooCommerce, XML-RPC, API REST, contraseñas de aplicación, cookies), la <strong>detección</strong> cuenta los fallos y calcula una puntuación, las <strong>reglas</strong> deciden la acción y, por último, se aplica la acción y se escribe una línea en el <strong>registro</strong>.</li>
+<li><strong>Modo observación</strong> (por defecto): todo se registra y no se bloquea nada automáticamente. El registro muestra lo que se habría bloqueado (acciones que empiezan por <code>observe_</code>).</li>
+<li><strong>Modo bloqueo</strong>: se aplican los límites. Actívelo tras unos días de observación.</li>
+<li>Los bloqueos manuales y la lista negra se aplican en ambos modos.</li>
+<li>Ningún dato sale de su sitio: sin servicio externo y sin cuenta que crear.</li>
+</ul>
+<h3 id="l2s-login-monitor-es-1">Instalación y primeros pasos</h3><ul>
+<li>Copie la carpeta <code>l2s-login-monitor</code> en <code>wp-content/plugins/</code> o suba el archivo zip desde Plugins → Añadir nuevo y active «L2S Login Monitor».</li>
+<li>Al activarlo, su dirección IP actual se añade a la <strong>lista blanca</strong>: no puede bloquearse a sí mismo.</li>
+<li>Después abra <strong>L2S Login Monitor → Asistente de configuración</strong>: cuatro pasos (modo, correo de alertas, direcciones de confianza, activación) para empezar sin riesgos.</li>
+<li>Abra <strong>L2S Login Monitor → Ajustes</strong>: revise el correo de alerta, la lista blanca y, si su sitio está detrás de Cloudflare o de un balanceador de carga, los proxies de confianza.</li>
+<li>Consulte <strong>L2S Login Monitor → Resumen</strong>: las tarjetas de las últimas 24 horas y la «Comprobación de la protección» indican lo que queda por hacer (HTTPS, XML-RPC, autenticación en dos pasos…).</li>
+<li>Tras unos días, cambie el <strong>Modo</strong> a «Bloqueo».</li>
+<li>En caso de emergencia, añada <code>define( 'L2SLM_DISABLE', true );</code> en <code>wp-config.php</code>: Login Monitor deja de bloquear y de registrar hasta que quite la línea.</li>
+</ul>
+<h3 id="l2s-login-monitor-es-2">Intentos de acceso y bloqueos</h3><ul>
+<li>Login Monitor cuenta los fallos en una <strong>ventana</strong> de 15 minutos (ajustable), en tres niveles:
+<ul>
+<li><strong>Una IP en una misma cuenta</strong> (5 fallos por defecto): la IP se bloquea solo para esa cuenta. La cuenta sigue siendo utilizable desde otros lugares.</li>
+<li><strong>Una IP en cualquier cuenta</strong> (20 fallos): la IP se bloquea para todas las cuentas y se envía una alerta.</li>
+<li><strong>Una cuenta desde varias IP</strong> (50 fallos): solo alerta. La cuenta nunca se bloquea, para que un atacante no pueda dejarle fuera.</li>
+</ul></li>
+<li>El primer bloqueo dura 15 minutos; cada nuevo bloqueo del mismo objetivo en 24 horas duplica la duración, hasta 24 horas.</li>
+<li>La persona bloqueada ve un mensaje con una <strong>referencia</strong> (por ejemplo <code>S000042</code>, o <code>BL-…</code> para la lista negra). Con ella, el administrador encuentra el bloqueo en <strong>Bloqueos y listas</strong>.</li>
+<li><strong>Bloqueos y listas</strong>: bloqueos en curso, botón «Desbloquear» y bloqueo manual de una IP (1 hora, 24 horas, 7 días o permanente). No puede bloquear su propia IP.</li>
+<li><strong>Lista blanca</strong> y <strong>lista negra</strong> (Ajustes): una dirección IP o un rango CIDR por línea, por ejemplo <code>203.0.113.0/24</code>. La lista blanca siempre tiene prioridad.</li>
+</ul>
+<h3 id="l2s-login-monitor-es-3">Puntuación de riesgo</h3><ul>
+<li>Cada acceso correcto recibe una puntuación de 0 a 100, explicada por las señales que la han activado (visibles al pasar el ratón sobre la puntuación en el registro).</li>
+<li>Señales: <strong>nuevo dispositivo</strong> (navegador y sistema nunca vistos para esta cuenta, +20), <strong>acceso correcto tras fallos</strong> en la misma cuenta (+35), <strong>IP ya vista en fallos</strong> (+25), <strong>hora inusual</strong> (una hora nunca vista para esta cuenta, tras 10 accesos, +10), <strong>red anonimizadora</strong> (rangos de VPN, Tor o alojamiento que indique en los ajustes, +20).</li>
+<li>Las señales se agrupan por categoría (dispositivo, ubicación, red, comportamiento): dentro de una categoría solo cuenta la más fuerte, para no contar dos veces un mismo cambio.</li>
+<li>Para un administrador o un editor, la puntuación se multiplica por 1,3. El máximo es 100.</li>
+<li>Umbrales por defecto: menos de 30 = normal, de 30 a 59 = atención (naranja), 60 o más = sospechoso (rojo, alerta por correo). Son ajustables.</li>
+<li>La puntuación nunca bloquea por sí sola. Alerta y, con <a href="https://wordpress.org/plugins/l2s-login-otp-2fa/">L2S Login OTP 2FA</a>, puede exigir un código de verificación a partir del umbral definido en Ajustes → L2S Login OTP 2FA (en cuanto ese plugin ofrezca sus puntos de integración).</li>
+<li>El primer acceso de una cuenta no cuenta como «nuevo dispositivo»: todavía no hay historial.</li>
+<li>Las señales de ubicación (país nuevo, viaje imposible, accesos simultáneos), el país en el registro y el bloqueo por país forman parte del módulo <strong>Pro</strong>.</li>
+</ul>
+<h3 id="l2s-login-monitor-es-4">Rastreo de usuarios, XML-RPC y redirecciones</h3><ul>
+<li><strong>Mismo mensaje de error</strong> para una cuenta desconocida y una contraseña incorrecta: un atacante no puede saber qué nombres de usuario existen.</li>
+<li><strong>Rastreo <code>?author=N</code></strong> bloqueado: estas direcciones llevan a la página de inicio en lugar de revelar el nombre de usuario.</li>
+<li><strong>Lista de usuarios de la API REST</strong> oculta a los visitantes; el editor de WordPress sigue funcionando para los usuarios conectados.</li>
+<li><strong>XML-RPC</strong>: por defecto se bloquea <code>system.multicall</code> (permite probar cientos de contraseñas en una sola petición). También puede desactivar XML-RPC por completo, salvo que Jetpack o la aplicación móvil de WordPress lo necesiten.</li>
+<li><strong>Redirecciones seguras</strong>: tras acceder, cerrar sesión o recuperar la contraseña, solo se aceptan direcciones de su sitio y de los dominios de confianza declarados. Las demás se rechazan y se registran.</li>
+<li><strong>Restablecimiento de contraseña</strong>: a partir de 5 solicitudes por hora desde la misma IP, se rechazan (en modo bloqueo).</li>
+</ul>
+<h3 id="l2s-login-monitor-es-5">Registro de accesos</h3><ul>
+<li>Todo acceso correcto, fallido o bloqueado deja una línea, así como los cierres de sesión, las cookies no válidas, las contraseñas de aplicación, los restablecimientos de contraseña, las cuentas nuevas, los cambios de rol, los bloqueos, las sesiones cerradas y los cambios de ajustes.</li>
+<li>Cada línea indica la fecha, el usuario, la dirección IP, el dispositivo, el punto de entrada (wp-login, WooCommerce, XML-RPC, REST…), la puntuación y la decisión tomada.</li>
+<li>Las contraseñas y los códigos de verificación nunca se registran. Un nombre de usuario desconocido se recorta y se marca «(unknown)», porque el usuario puede haber escrito su contraseña en ese campo.</li>
+<li>Filtros: periodo, tipo, resultado, punto de entrada, usuario, IP, puntuación mínima. <strong>Exportar CSV</strong> exporta la selección; las celdas están protegidas contra la inyección de fórmulas en Excel.</li>
+<li>El registro se conserva 90 días por defecto (de 7 a 90 días, hasta 365 días con el complemento Pro); las líneas más antiguas se eliminan cada día.</li>
+<li>Los administradores ven el registro. Para mostrárselo a otro rol sin darle todos los permisos, otórguele la capacidad <code>l2slm_view</code>.</li>
+</ul>
+<h3 id="l2s-login-monitor-es-6">Sesiones activas</h3><ul>
+<li><strong>L2S Login Monitor → Sesiones activas</strong> muestra todas las sesiones abiertas: usuario, rol, IP, dispositivo, hora de acceso, última actividad (actualizada como mucho cada 5 minutos) y caducidad.</li>
+<li>Acciones: <strong>Cerrar</strong> una sesión, <strong>Cerrar todas las de este usuario</strong> o <strong>Cerrar todas las sesiones excepto la mía</strong>. La persona queda desconectada en su próxima acción en el sitio.</li>
+<li>Un administrador <strong>no puede cerrar las sesiones de otro administrador</strong>. Cada uno puede cerrar sus propias sesiones en otros dispositivos. Su sesión actual nunca se cierra desde la lista.</li>
+<li>En <strong>Usuarios → Perfil</strong>, la sección «Mis sesiones» permite a cada usuario ver sus dispositivos conectados y cerrar los demás.</li>
+<li>El usuario cuya sesión cierra otra persona recibe un correo en su idioma (se puede desactivar en Ajustes → Alertas).</li>
+<li>Si se vuelve a usar la cookie antigua, el registro lo indica como «Acceso con una sesión cerrada».</li>
+<li><strong>Protección de sesiones</strong>: cada sesión queda ligada al navegador y a la red del acceso. Si su cookie se usa desde otro navegador <em>y</em> otra red (cookie robada, página de phishing delante del sitio), la sesión se cierra y se envía una alerta. Un simple cambio de red (móvil, Wi-Fi, VPN) es normal; existe un modo estricto en Ajustes → Sesiones.</li>
+</ul>
+<h3 id="l2s-login-monitor-es-7">Alertas por correo</h3><ul>
+<li>Alertas enviadas: ataque detectado o bloqueado, acceso correcto sospechoso, cuenta de administrador creada o promovida, L2S Login Monitor desactivado, paso del modo bloqueo al modo observación.</li>
+<li>Se envían a la dirección definida en Ajustes → Alertas o, si no hay ninguna, al correo de administración del sitio.</li>
+<li>Una misma alerta (misma regla, misma IP) se envía como mucho una vez cada 15 minutos.</li>
+<li>Las alertas se redactan en el idioma del sitio, nunca en el de la persona que intenta acceder.</li>
+<li><strong>Correos a los usuarios</strong>: tras un acceso desde un dispositivo nuevo y tras restablecer la contraseña, el usuario recibe la fecha, el dispositivo y la dirección IP, con un enlace <strong>«no fui yo»</strong>. Tras confirmar, se cierran todas las sesiones de la cuenta y elige una nueva contraseña; el administrador recibe una alerta.</li>
+<li>WordPress debe poder enviar correos: use un plugin SMTP si es necesario.</li>
+</ul>
+<h3 id="l2s-login-monitor-es-8">Proxies, CDN y dirección IP</h3><ul>
+<li>Por defecto, Login Monitor usa la dirección de la conexión (<code>REMOTE_ADDR</code>). Las cabeceras como <code>X-Forwarded-For</code> se ignoran, porque cualquiera puede falsificarlas.</li>
+<li>Si su sitio está detrás de Cloudflare, un CDN o un balanceador de carga, declare sus direcciones en <strong>Proxies de confianza</strong> y elija la cabecera (X-Forwarded-For o CF-Connecting-IP). Si no, todos los accesos parecerán venir del proxy.</li>
+</ul>
+<h3 id="l2s-login-monitor-es-9">Privacidad (RGPD)</h3><ul>
+<li>Los datos (dirección IP, nombre de usuario, dispositivo, fecha) permanecen en su sitio y no se envían a terceros.</li>
+<li>Opción <strong>Anonimizar las direcciones IP</strong>: la última parte de la dirección se oculta en el registro.</li>
+<li>Login Monitor se integra con las herramientas de WordPress: Herramientas → Exportar / Borrar datos personales. Se propone un texto para su política de privacidad (Ajustes → Privacidad).</li>
+<li>Al eliminar un usuario, se eliminan sus líneas del registro y sus dispositivos conocidos.</li>
+<li>Al eliminar el plugin, se borran todas sus tablas y ajustes, salvo que esté marcada la opción «Conservar los datos al eliminar el plugin».</li>
+</ul>
+<h3 id="l2s-login-monitor-es-10">Comandos WP-CLI</h3><ul>
+<li><code>wp l2s-login-monitor log --limit=20 --ip=&lt;ip&gt; --user=&lt;usuario&gt;</code>: últimas líneas del registro.</li>
+<li><code>wp l2s-login-monitor block &lt;ip&gt; --minutes=60</code> y <code>wp l2s-login-monitor unblock &lt;ip&gt;</code>: bloquear o desbloquear una IP (0 minutos = permanente).</li>
+<li><code>wp l2s-login-monitor blocks</code>: bloqueos en curso.</li>
+<li><code>wp l2s-login-monitor sessions</code>, <code>wp l2s-login-monitor sessions close &lt;usuario&gt; --all</code> o <code>--session=&lt;id&gt;</code>: listar o cerrar sesiones. Desde el servidor no se aplica la regla entre administradores.</li>
+</ul>
+<h3 id="l2s-login-monitor-es-11">Idiomas</h3><ul>
+<li>La interfaz sigue el idioma de su perfil y, si no, el del sitio. La página de acceso sigue el selector de idioma de WordPress.</li>
+<li>Las variantes regionales (español de México, francés de Canadá, alemán de Suiza…) usan la traducción base. Cualquier otro idioma se muestra en inglés.</li>
+</ul>
+<h3 id="l2s-login-monitor-es-12">Solución de problemas</h3><ul>
+<li><strong>Estoy bloqueado</strong>: espere al final del bloqueo, ejecute <code>wp l2s-login-monitor unblock &lt;ip&gt;</code> o añada temporalmente <code>define( 'L2SLM_DISABLE', true );</code> en <code>wp-config.php</code>.</li>
+<li><strong>Nunca se cuenta ni se bloquea nada</strong>: compruebe que prueba desde una IP que no está en la lista blanca y que el modo es «Bloqueo».</li>
+<li><strong>Todos los accesos tienen la misma IP</strong>: su sitio está detrás de un proxy; declárelo en Proxies de confianza.</li>
+<li><strong>Las alertas no llegan</strong>: pruebe el envío de correos de WordPress (plugin SMTP) y revise la dirección de alerta.</li>
+<li><strong>Jetpack o la aplicación móvil ya no se conecta</strong>: vuelva a poner XML-RPC en «Activado, sin system.multicall».</li>
+<li><strong>Hay otro plugin de seguridad activo</strong>: la Comprobación de la protección lo indica. Evite dos limitadores de acceso a la vez.</li>
+</ul>
+<hr>
+<h3>Acerca de L2S.io</h3>
+<p><strong>L2S.io</strong> (Landolsi Smart Solution) es una empresa tunecina con sede en Susa. Desarrolla agentes de IA, soluciones de seguridad informática, plugins y extensiones para CRM, CMS y ERP, y chatbots.</p>
+<p style="color:#50575e">Desarrollado por <a href="https://www.l2s.io" target="_blank" rel="noopener">L2S.io</a> · Contacto: <a href="mailto:idea@L2S.io">idea@L2S.io</a></p>
+</div>
